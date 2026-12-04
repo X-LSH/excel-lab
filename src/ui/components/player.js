@@ -161,8 +161,16 @@ export function createPlayer(model, { autoPlay = true, editable = false, onEdit 
     stepButtons.forEach((btn, i) => {
       btn.classList.toggle('is-current', i === index);
       btn.classList.toggle('is-done', i < index);
-      if (i === index) btn.scrollIntoView({ block: 'nearest' });
     });
+    // 只滚动步骤列表自身：scrollIntoView 会连带滚动整个页面，自动播放时会把用户正在看的位置拽走
+    const cur = stepButtons[index];
+    if (cur) {
+      const top = cur.offsetTop - stepsBox.offsetTop;
+      const bottom = top + cur.offsetHeight;
+      if (top < stepsBox.scrollTop || bottom > stepsBox.scrollTop + stepsBox.clientHeight) {
+        stepsBox.scrollTop = Math.max(0, top - stepsBox.clientHeight / 2 + cur.offsetHeight / 2);
+      }
+    }
 
     counter.textContent = `第 ${index + 1} / ${steps.length} 步`;
     progressBar.style.width = `${((index + 1) / steps.length) * 100}%`;
