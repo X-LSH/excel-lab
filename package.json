@@ -1,0 +1,13 @@
+{
+  "name": "excel-lab",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Excel 函数实验室：可查询的函数手册 + 真实求值引擎驱动的动画演示",
+  "scripts": {
+    "start": "node tools/serve.mjs",
+    "test": "node --test tests/",
+    "validate": "node tools/validate-data.mjs",
+    "smoke": "node tools/smoke.mjs"
+  }
+}

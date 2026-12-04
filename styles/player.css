@@ -1,0 +1,345 @@
+/* 动画播放器：表格、公式栏、步骤列表、可视化面板。 */
+
+.player {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  background: var(--bg-elev);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 1rem;
+}
+
+.player-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.player-toolbar .spacer { flex: 1 1 auto; }
+
+.player-counter {
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  color: var(--text-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.player-progress {
+  position: relative;
+  height: 3px;
+  background: var(--line);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.player-progress-bar {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0;
+  background: var(--accent);
+  transition: width var(--step) var(--ease);
+}
+
+.player-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 17rem;
+  gap: 1rem;
+  align-items: start;
+}
+
+.player-stage { display: flex; flex-direction: column; gap: 0.7rem; min-width: 0; }
+
+.formula-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.5rem 0.7rem;
+  background: var(--bg-code);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  font-family: var(--mono);
+  font-size: 0.92rem;
+  overflow-x: auto;
+}
+
+.formula-bar .fx { color: var(--text-faint); font-style: italic; flex: none; }
+.formula-text { white-space: pre; color: var(--text-dim); }
+
+.formula-text mark.cur {
+  background: var(--accent-soft);
+  color: var(--text);
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 55%, transparent);
+  padding: 0.05em 0;
+}
+
+.sheet-wrap {
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  max-height: 22rem;
+}
+
+table.sheet {
+  border-collapse: collapse;
+  font-size: 0.86rem;
+  width: max-content;
+  min-width: 100%;
+}
+
+table.sheet th,
+table.sheet td {
+  border: 1px solid var(--line);
+  padding: 0.28rem 0.55rem;
+  min-width: 5.2rem;
+  height: 1.9rem;
+  text-align: left;
+  white-space: nowrap;
+  transition: background var(--step) var(--ease), box-shadow var(--step) var(--ease), color var(--step) var(--ease);
+}
+
+table.sheet thead th,
+table.sheet tbody th {
+  background: var(--bg-soft);
+  color: var(--text-faint);
+  font-weight: 500;
+  font-size: 0.76rem;
+  text-align: center;
+  min-width: 2.2rem;
+  position: sticky;
+  z-index: 2;
+}
+
+table.sheet thead th { top: 0; }
+table.sheet tbody th { left: 0; z-index: 1; }
+table.sheet thead th:first-child { left: 0; z-index: 3; }
+
+table.sheet td { color: var(--text); font-family: var(--mono); }
+table.sheet td.is-text { font-family: var(--sans); }
+table.sheet td.is-num { text-align: right; font-variant-numeric: tabular-nums; }
+table.sheet td.is-empty { color: var(--text-faint); }
+table.sheet td.is-formula { color: var(--accent); }
+table.sheet td.is-error { color: var(--error); }
+table.sheet td.is-pending { color: var(--text-faint); }
+
+table.sheet td.is-ref { background: var(--ref-soft); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ref) 45%, transparent); }
+table.sheet td.is-probe { background: var(--probe-soft); box-shadow: inset 0 0 0 1.5px var(--probe); }
+table.sheet td.is-match { background: var(--match-soft); box-shadow: inset 0 0 0 1.5px var(--match); }
+table.sheet td.is-value { background: var(--result-soft); }
+table.sheet td.is-result { background: var(--result-soft); box-shadow: inset 0 0 0 2px var(--result); color: var(--text); font-weight: 600; }
+table.sheet td.is-skip { background: var(--skip-soft); color: var(--text-faint); }
+table.sheet td.is-spill { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--result) 40%, transparent); }
+table.sheet td.is-editable { cursor: text; }
+table.sheet td.is-editable:hover { box-shadow: inset 0 0 0 1px var(--accent); }
+table.sheet td input {
+  width: 100%;
+  min-width: 4rem;
+  background: var(--bg);
+  border: 0;
+  outline: 1px solid var(--accent);
+  font-family: var(--mono);
+  font-size: 0.86rem;
+  padding: 0.1rem 0.2rem;
+}
+
+.viz {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  padding: 0.7rem 0.8rem;
+  min-height: 3.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.viz-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  font-size: 0.8rem;
+  color: var(--text-faint);
+}
+
+.viz-title { color: var(--text-dim); font-weight: 600; }
+.viz-tally {
+  font-family: var(--mono);
+  font-size: 0.86rem;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.viz-items { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+
+.viz-item {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  padding: 0.18rem 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--bg-elev);
+  font-size: 0.82rem;
+  color: var(--text-dim);
+  transition: background var(--step) var(--ease), border-color var(--step) var(--ease), color var(--step) var(--ease), transform var(--step) var(--ease);
+}
+
+.viz-item .addr { font-family: var(--mono); font-size: 0.74rem; color: var(--text-faint); }
+.viz-item .val { font-family: var(--mono); color: var(--text); }
+.viz-item.is-hit { border-color: var(--match); background: var(--match-soft); color: var(--text); }
+.viz-item.is-miss { opacity: 0.55; }
+.viz-item.is-current { border-color: var(--probe); background: var(--probe-soft); transform: translateY(-1px); }
+
+.viz-chars { display: flex; flex-wrap: wrap; gap: 1px; font-family: var(--mono); font-size: 0.95rem; }
+.viz-char {
+  padding: 0.1rem 0.22rem;
+  border-radius: 3px;
+  color: var(--text-dim);
+  transition: background var(--step) var(--ease), color var(--step) var(--ease);
+}
+.viz-char.is-space { color: var(--text-faint); }
+.viz-char.is-take { background: var(--match-soft); color: var(--match); font-weight: 600; }
+.viz-char.is-remove { background: var(--error-soft); color: var(--error); text-decoration: line-through; }
+.viz-char.is-found { background: var(--probe-soft); color: var(--probe); font-weight: 600; }
+
+.viz-result {
+  display: flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  font-family: var(--mono);
+  font-size: 0.86rem;
+  color: var(--text-dim);
+}
+.viz-result .arrow { color: var(--text-faint); }
+.viz-result .out { color: var(--accent); font-weight: 600; }
+
+.viz-bars { display: flex; align-items: flex-end; gap: 0.4rem; height: 4.5rem; }
+.viz-bar { display: flex; flex-direction: column; align-items: center; gap: 0.2rem; flex: 1 1 0; min-width: 0; }
+.viz-bar .bar { width: 100%; max-width: 2.2rem; background: var(--ref-soft); border-radius: 3px 3px 0 0; transition: height var(--step) var(--ease), background var(--step) var(--ease); }
+.viz-bar.is-hit .bar { background: var(--match); }
+.viz-bar.is-miss .bar { background: var(--skip-soft); }
+.viz-bar .cap { font-size: 0.7rem; color: var(--text-faint); font-family: var(--mono); }
+
+.viz-tests { display: flex; flex-direction: column; gap: 0.3rem; }
+.viz-test {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.84rem;
+  color: var(--text-dim);
+  font-family: var(--mono);
+}
+.viz-test .dot { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--skip); flex: none; }
+.viz-test.is-pass .dot { background: var(--match); }
+.viz-test.is-fail .dot { background: var(--error); }
+.viz-test .val { color: var(--text); }
+.viz-chosen { font-size: 0.82rem; color: var(--accent); }
+
+.viz-date { display: flex; align-items: baseline; gap: 0.6rem; font-family: var(--mono); font-size: 0.86rem; }
+.viz-date .serial { color: var(--text-faint); }
+.viz-date .human { color: var(--text); font-weight: 600; }
+
+.player-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  max-height: 22rem;
+  overflow-y: auto;
+  padding-right: 0.2rem;
+}
+
+.step-item {
+  display: grid;
+  grid-template-columns: 1.6rem minmax(0, 1fr);
+  gap: 0.4rem;
+  padding: 0.3rem 0.45rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: none;
+  text-align: left;
+  color: var(--text-faint);
+  font-size: 0.8rem;
+  line-height: 1.45;
+  transition: background var(--step) var(--ease), color var(--step) var(--ease), border-color var(--step) var(--ease);
+}
+
+.step-item:hover { background: var(--bg-soft); color: var(--text-dim); }
+.step-item .idx { font-family: var(--mono); font-size: 0.72rem; text-align: right; color: var(--text-faint); }
+.step-item .txt { overflow-wrap: anywhere; }
+.step-item .val { display: block; font-family: var(--mono); font-size: 0.74rem; color: var(--text-faint); }
+.step-item.is-done { color: var(--text-dim); }
+.step-item.is-current {
+  background: var(--accent-soft);
+  border-color: color-mix(in srgb, var(--accent) 40%, transparent);
+  color: var(--text);
+}
+.step-item.is-current .idx { color: var(--accent); }
+
+.player-note {
+  padding: 0.6rem 0.75rem;
+  background: var(--bg-soft);
+  border-radius: var(--radius-sm);
+  font-size: 0.9rem;
+  color: var(--text);
+  min-height: 2.6rem;
+}
+
+.player-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+  font-size: 0.82rem;
+  color: var(--text-faint);
+}
+
+.player-error { color: var(--error); }
+
+.speed-select {
+  padding: 0.25rem 0.4rem;
+  background: var(--bg-soft);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  font-size: 0.85rem;
+  color: var(--text-dim);
+}
+
+.legend { display: flex; gap: 0.6rem; flex-wrap: wrap; font-size: 0.76rem; color: var(--text-faint); }
+.legend span { display: inline-flex; align-items: center; gap: 0.3rem; }
+.legend i { width: 0.6rem; height: 0.6rem; border-radius: 2px; display: inline-block; }
+.legend .lg-ref { background: var(--ref); }
+.legend .lg-probe { background: var(--probe); }
+.legend .lg-match { background: var(--match); }
+.legend .lg-result { background: var(--result); }
+
+.sandbox-formula {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.5rem 0.7rem;
+  background: var(--bg-code);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+}
+
+.sandbox-formula .fx { color: var(--text-faint); font-style: italic; font-family: var(--mono); }
+.sandbox-formula input {
+  flex: 1 1 auto;
+  min-width: 0;
+  background: none;
+  border: 0;
+  outline: none;
+  font-family: var(--mono);
+  font-size: 1rem;
+  color: var(--text);
+}
+
+@media (max-width: 900px) {
+  .player-body { grid-template-columns: minmax(0, 1fr); }
+  .player-steps { max-height: 12rem; }
+}

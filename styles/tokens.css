@@ -1,0 +1,84 @@
+/* 设计令牌：深色为默认（专业工具风格：黑底、暖白文字、低饱和铜色），浅色通过 data-theme 切换。 */
+
+:root {
+  --bg: #0d0f12;
+  --bg-elev: #14171c;
+  --bg-soft: #1a1e25;
+  --bg-code: #101317;
+  --line: #252a32;
+  --line-strong: #363d48;
+  --text: #ece7df;
+  --text-dim: #a9a49b;
+  --text-faint: #77726a;
+
+  --accent: #c98f5a;
+  --accent-strong: #dba26d;
+  --accent-soft: rgba(201, 143, 90, 0.14);
+
+  --ref: #4a8fe0;
+  --ref-soft: rgba(74, 143, 224, 0.16);
+  --probe: #d9a441;
+  --probe-soft: rgba(217, 164, 65, 0.16);
+  --match: #4caf7d;
+  --match-soft: rgba(76, 175, 125, 0.16);
+  --result: #c98f5a;
+  --result-soft: rgba(201, 143, 90, 0.18);
+  --skip: #6b7480;
+  --skip-soft: rgba(107, 116, 128, 0.14);
+  --error: #e0655c;
+  --error-soft: rgba(224, 101, 92, 0.14);
+
+  --radius-sm: 6px;
+  --radius: 10px;
+  --radius-lg: 14px;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 24px rgba(0, 0, 0, 0.28);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+
+  --mono: ui-monospace, "Cascadia Mono", "JetBrains Mono", "SF Mono", Consolas, "Liberation Mono", monospace;
+  --sans: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+
+  --step: 0.18s;
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  --bg: #f6f4f0;
+  --bg-elev: #ffffff;
+  --bg-soft: #efede8;
+  --bg-code: #f2f0ec;
+  --line: #dedad2;
+  --line-strong: #c6c1b7;
+  --text: #1d1b18;
+  --text-dim: #55514a;
+  --text-faint: #857f75;
+
+  --accent: #9a6433;
+  --accent-strong: #7d4f25;
+  --accent-soft: rgba(154, 100, 51, 0.12);
+
+  --ref: #2a6fc4;
+  --ref-soft: rgba(42, 111, 196, 0.12);
+  --probe: #a97a12;
+  --probe-soft: rgba(169, 122, 18, 0.14);
+  --match: #2c8a5b;
+  --match-soft: rgba(44, 138, 91, 0.12);
+  --result: #9a6433;
+  --result-soft: rgba(154, 100, 51, 0.14);
+  --skip: #8a8f97;
+  --skip-soft: rgba(138, 143, 151, 0.14);
+  --error: #c0392b;
+  --error-soft: rgba(192, 57, 43, 0.1);
+
+  --shadow: 0 1px 2px rgba(30, 25, 15, 0.06), 0 8px 24px rgba(30, 25, 15, 0.08);
+  --shadow-sm: 0 1px 2px rgba(30, 25, 15, 0.08);
+
+  color-scheme: light;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --step: 0s;
+  }
+}

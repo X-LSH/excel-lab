@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Excel 函数实验室 · 函数查询与动画演示</title>
+  <meta name="description" content="按需求查 Excel 函数：200+ 函数详解、真实求值引擎驱动的分步动画演示、可交互公式沙盒。">
+  <meta name="color-scheme" content="dark light">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2315181d'/%3E%3Cpath d='M9 9h14M9 16h14M9 23h14M16 9v14' stroke='%23c98f5a' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./styles/tokens.css">
+  <link rel="stylesheet" href="./styles/base.css">
+  <link rel="stylesheet" href="./styles/layout.css">
+  <link rel="stylesheet" href="./styles/components.css">
+  <link rel="stylesheet" href="./styles/player.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#/" aria-label="Excel 函数实验室首页">
+        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="7" fill="currentColor" opacity="0.12"/>
+          <path d="M9 9h14M9 16h14M9 23h14M16 9v14" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/>
+        </svg>
+        <span class="brand-text">Excel 函数实验室</span>
+      </a>
+
+      <form class="header-search" id="header-search" role="search">
+        <label class="visually-hidden" for="header-search-input">搜索函数或需求</label>
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="header-search-input" type="search" autocomplete="off" spellcheck="false"
+               placeholder="搜函数名、中文名，或直接描述需求，例如「按地区汇总」">
+        <kbd class="kbd-hint" aria-hidden="true">/</kbd>
+      </form>
+
+      <nav class="site-nav" aria-label="主导航">
+        <a href="#/functions" data-nav="functions">函数库</a>
+        <a href="#/scenarios" data-nav="scenarios">按需求查</a>
+        <a href="#/playground" data-nav="playground">沙盒</a>
+        <button type="button" class="icon-btn" id="theme-toggle" aria-label="切换深浅色主题">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1"></main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>Excel 函数实验室 · 公式由自研求值引擎实时计算，动画即真实求值过程。</p>
+      <p class="footer-dim">示例结果以本引擎为准；与桌面版 Excel 有出入时以 Excel 为准。</p>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
