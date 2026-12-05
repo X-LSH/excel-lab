@@ -3,7 +3,7 @@
  */
 
 import { onRoute, parseRoute } from './ui/router.js';
-import { store } from './ui/store.js';
+import { store, THEMES } from './ui/store.js';
 import { clear, h } from './ui/dom.js';
 import { FUNCTIONS, SCENARIOS } from './data/index.js';
 import { buildIndex } from './ui/search.js';
@@ -16,7 +16,7 @@ import { emptyState } from './ui/components/cards.js';
 
 const main = document.getElementById('main');
 const toastEl = document.getElementById('toast');
-const themeBtn = document.getElementById('theme-toggle');
+const themeSelect = document.getElementById('theme-select');
 const headerForm = document.getElementById('header-search');
 const headerInput = document.getElementById('header-search-input');
 
@@ -33,9 +33,10 @@ function toast(message) {
 }
 
 function applyTheme(theme) {
-  document.documentElement.dataset.theme = theme;
-  store.setTheme(theme);
-  themeBtn?.setAttribute('aria-label', theme === 'dark' ? '切换到浅色主题' : '切换到深色主题');
+  const next = THEMES.includes(theme) ? theme : 'dark';
+  document.documentElement.dataset.theme = next;
+  store.setTheme(next);
+  if (themeSelect && themeSelect.value !== next) themeSelect.value = next;
 }
 
 function updateNav(route) {
@@ -81,9 +82,7 @@ function render(route) {
 
 applyTheme(store.theme());
 
-themeBtn?.addEventListener('click', () => {
-  applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
-});
+themeSelect?.addEventListener('change', () => applyTheme(themeSelect.value));
 
 headerForm?.addEventListener('submit', (ev) => {
   ev.preventDefault();

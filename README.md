@@ -13,6 +13,7 @@
 | 动画演示 | 分步播放求值过程：表格高亮引用区域 / 命中行 / 结果单元格，公式栏高亮当前子表达式，并配机制可视化（逐行判断、查找扫描、字符标尺、排序、现金流柱状图等） |
 | 按需求查 | 38 个场景，标题和关键词都按用户说法写（如「按地区汇总」「把两列合并」），命中场景会同时带出推荐函数 |
 | 沙盒 | 点击单元格改数据、改公式，动画重新计算 |
+| 皮肤 | 深色 / 浅色 / Excel 绿三套，页头下拉切换并记住选择 |
 | 零依赖 | 原生 HTML + ES Modules，无构建、无运行时依赖，GitHub Pages 直接托管 |
 
 ## 本地运行
@@ -36,6 +37,15 @@ npm run smoke     # 真实浏览器冒烟（自动起服务器与无头 Chrome�
 - `npm test` 守引擎语义，尤其是那些「JS 直觉会写错、Excel 行为不同」的点（见 `tests/regression.test.mjs`）。
 - `npm run validate` 守内容：文档里写错公式、算错结果、参数名对不上语法，都会被拦下。
 - `npm run smoke` 守界面：编译通过和单测绿都不等于页面能用。
+
+截图（可选）：
+
+```bash
+node tools/screenshot.mjs                 # 默认截首页 / VLOOKUP / 场景 / 沙盒
+THEME=excel SHOTS='home,f/VLOOKUP' node tools/screenshot.mjs
+```
+
+在 Git Bash 里，路由请写成 `home,f/VLOOKUP` 这种不带 `#` 和前导斜杠的形式——MSYS 路径转换会把环境变量里以 `/` 开头的值改写成 Git 安装根目录。非要写 `#/f/VLOOKUP` 时，在命令前加 `MSYS_NO_PATHCONV=1`。
 
 ## 部署到 GitHub Pages
 

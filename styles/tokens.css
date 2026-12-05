@@ -9,7 +9,7 @@
   --line-strong: #363d48;
   --text: #ece7df;
   --text-dim: #a9a49b;
-  --text-faint: #77726a;
+  --text-faint: #857f76;
 
   --accent: #c98f5a;
   --accent-strong: #dba26d;
@@ -52,7 +52,7 @@
   --line-strong: #c6c1b7;
   --text: #1d1b18;
   --text-dim: #55514a;
-  --text-faint: #857f75;
+  --text-faint: #6f6a61;
 
   --accent: #9a6433;
   --accent-strong: #7d4f25;
@@ -73,6 +73,42 @@
 
   --shadow: 0 1px 2px rgba(30, 25, 15, 0.06), 0 8px 24px rgba(30, 25, 15, 0.08);
   --shadow-sm: 0 1px 2px rgba(30, 25, 15, 0.08);
+
+  color-scheme: light;
+}
+
+/* Excel 绿：白底表格 + Excel 品牌绿，一眼就是电子表格软件的界面。 */
+:root[data-theme="excel"] {
+  --bg: #f3f6f4;
+  --bg-elev: #ffffff;
+  --bg-soft: #e8f0ea;
+  --bg-code: #f0f6f2;
+  --line: #d3ddd6;
+  --line-strong: #b4c5ba;
+  --text: #1b2420;
+  --text-dim: #4c5a52;
+  --text-faint: #64736b;
+
+  --accent: #217346;
+  --accent-strong: #1a5c38;
+  --accent-soft: rgba(33, 115, 70, 0.12);
+
+  --ref: #2a6fc4;
+  --ref-soft: rgba(42, 111, 196, 0.12);
+  --probe: #b7791f;
+  --probe-soft: rgba(183, 121, 31, 0.14);
+  /* 主色已经是绿色，「命中」改用青色，否则和「结果」色撞在一起分不清 */
+  --match: #0f766e;
+  --match-soft: rgba(15, 118, 110, 0.12);
+  --result: #217346;
+  --result-soft: rgba(33, 115, 70, 0.14);
+  --skip: #8a918c;
+  --skip-soft: rgba(138, 145, 140, 0.14);
+  --error: #c0392b;
+  --error-soft: rgba(192, 57, 43, 0.1);
+
+  --shadow: 0 1px 2px rgba(20, 40, 30, 0.06), 0 8px 24px rgba(20, 40, 30, 0.08);
+  --shadow-sm: 0 1px 2px rgba(20, 40, 30, 0.08);
 
   color-scheme: light;
 }

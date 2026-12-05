@@ -222,12 +222,26 @@ try {
   check('结果单元格显示 460', p2.result.trim() === '460', p2.result);
   check('无解析错误', !p2.error);
 
-  // 8. 主题切换
-  const themeBefore = await cdp.eval(`document.documentElement.dataset.theme`);
-  await cdp.click('#theme-toggle');
-  await sleep(150);
-  const themeAfter = await cdp.eval(`document.documentElement.dataset.theme`);
-  check('主题可切换', themeBefore !== themeAfter, `${themeBefore} → ${themeAfter}`);
+  // 8. 皮肤：三种都能选、样式真的生效、刷新后仍然保留
+  const themeOptions = await cdp.eval(`JSON.stringify([...document.querySelectorAll('#theme-select option')].map((o) => o.value))`);
+  const themeList = JSON.parse(themeOptions);
+  check('主题下拉有三种皮肤', themeList.length === 3 && themeList.includes('excel'), themeList.join(' / '));
+
+  const bgOf = 'getComputedStyle(document.body).backgroundColor';
+  const bgBefore = await cdp.eval(bgOf);
+  await cdp.eval(`(() => {
+    const s = document.querySelector('#theme-select');
+    s.value = 'excel';
+    s.dispatchEvent(new Event('change', { bubbles: true }));
+  })()`);
+  await sleep(200);
+  const themeState = JSON.parse(await cdp.eval(`JSON.stringify({ theme: document.documentElement.dataset.theme, bg: ${bgOf} })`));
+  check('切到 Excel 绿', themeState.theme === 'excel', themeState.theme);
+  check('切换后背景色真的变了', themeState.bg !== bgBefore, `${bgBefore} → ${themeState.bg}`);
+
+  await cdp.navigate(`${BASE}/index.html`);
+  const themeKept = await cdp.eval('document.documentElement.dataset.theme');
+  check('刷新后皮肤仍保留', themeKept === 'excel', themeKept);
 
   // 9. 控制台干净
   check('无脚本异常', cdp.exceptions.length === 0, cdp.exceptions.slice(0, 3).join(' | '));

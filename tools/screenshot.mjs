@@ -4,7 +4,8 @@
  *
  *   node tools/screenshot.mjs [输出目录]
  *   APP_URL=https://x-lsh.github.io/excel-lab node tools/screenshot.mjs
- *   SHOTS='#/,#/f/VLOOKUP' node tools/screenshot.mjs
+ *   SHOTS='/,/f/VLOOKUP' node tools/screenshot.mjs      # 路由可省略 #
+ *   THEME=excel node tools/screenshot.mjs               # 指定皮肤
  */
 
 import { spawn } from 'node:child_process';
@@ -18,7 +19,20 @@ import { CDP, sleep } from './cdp-lib.mjs';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const outDir = resolve(root, process.argv[2] ?? 'screenshots');
 const base = (process.env.APP_URL ?? 'http://127.0.0.1:8080').replace(/\/$/, '');
-const shots = (process.env.SHOTS ?? '#/,#/f/VLOOKUP,#/scenarios,#/playground').split(',').map((s) => s.trim()).filter(Boolean);
+// 路由可以不带 #（推荐）：Git Bash 的 MSYS 路径转换会把环境变量里的 "#/" 改写成 Git 安装根目录
+// 路由写成 home / f/VLOOKUP / scenarios（不带 # 和前导斜杠）最稳：
+// Git Bash 的 MSYS 路径转换会把环境变量里以 / 开头的值改写成 Git 安装根目录，
+// 例如 '/,/#/f/X' 会被改成 'H:/software/.../PortableGit/,#/f/X'。
+// 实在想写 '#/f/VLOOKUP' 时，请在命令前加 MSYS_NO_PATHCONV=1。
+const shots = (process.env.SHOTS ?? 'home,f/VLOOKUP,scenarios,playground')
+  .split(',')
+  .map((s) => s.trim())
+  .filter(Boolean)
+  .map((s) => {
+    const raw = s.replace(/^#/, '');
+    if (raw === '' || raw === '/' || raw.toLowerCase() === 'home') return '#/';
+    return `#${raw.startsWith('/') ? raw : `/${raw}`}`;
+  });
 const DEBUG_PORT = Number(process.env.SMOKE_CDP_PORT ?? 9345);
 const WIDTH = Number(process.env.SHOT_WIDTH ?? 1440);
 const HEIGHT = Number(process.env.SHOT_HEIGHT ?? 1000);
@@ -74,9 +88,21 @@ try {
   await waitFor(`${base}/index.html`);
   await cdp.navigate(`${base}/index.html`);
 
+  // 需要指定皮肤时，先写入偏好再继续（全新浏览器配置默认跟随系统）
+  const theme = process.env.THEME;
+  if (theme) {
+    await cdp.eval(`(() => {
+      localStorage.setItem('excel-lab:theme', JSON.stringify(${JSON.stringify(theme)}));
+      document.documentElement.dataset.theme = ${JSON.stringify(theme)};
+      const sel = document.querySelector('#theme-select');
+      if (sel) sel.value = ${JSON.stringify(theme)};
+    })()`);
+    await sleep(200);
+  }
+
   for (const hash of shots) {
     await cdp.gotoHash(hash);
-    await sleep(1300); // 等动画自动播到中段，高亮才有内容
+    await sleep(Number(process.env.SHOT_WAIT ?? 1300)); // 等动画自动播到中段，高亮才有内容
     const { data } = await cdp.send('Page.captureScreenshot', { format: 'png' });
     const safe = hash.replace(/[#/?=&:\\*"<>|]/g, '').replace(/\s+/g, '-') || 'home';
     const name = `${safe}.png`;

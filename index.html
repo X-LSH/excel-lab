@@ -38,9 +38,15 @@
         <a href="#/functions" data-nav="functions">函数库</a>
         <a href="#/scenarios" data-nav="scenarios">按需求查</a>
         <a href="#/playground" data-nav="playground">沙盒</a>
-        <button type="button" class="icon-btn" id="theme-toggle" aria-label="切换深浅色主题">
+        <label class="theme-select">
+          <span class="visually-hidden">主题</span>
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg>
-        </button>
+          <select id="theme-select">
+            <option value="dark">深色</option>
+            <option value="light">浅色</option>
+            <option value="excel">Excel 绿</option>
+          </select>
+        </label>
       </nav>
     </div>
   </header>

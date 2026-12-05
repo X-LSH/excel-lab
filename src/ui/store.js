@@ -8,6 +8,9 @@ const KEY = {
   theme: 'excel-lab:theme',
 };
 
+/** 可选主题，与 styles/tokens.css 里的 :root[data-theme="…"] 一一对应。 */
+export const THEMES = ['dark', 'light', 'excel'];
+
 function read(key, fallback) {
   try {
     const raw = localStorage.getItem(key);
@@ -59,7 +62,7 @@ export const store = {
 
   theme() {
     const saved = read(KEY.theme, null);
-    if (saved === 'light' || saved === 'dark') return saved;
+    if (THEMES.includes(saved)) return saved;
     return window.matchMedia?.('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
   },
 
