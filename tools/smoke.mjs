@@ -222,28 +222,61 @@ try {
   check('结果单元格显示 460', p2.result.trim() === '460', p2.result);
   check('无解析错误', !p2.error);
 
-  // 8. 皮肤：三种都能选、样式真的生效、刷新后仍然保留
-  const themeOptions = await cdp.eval(`JSON.stringify([...document.querySelectorAll('#theme-select option')].map((o) => o.value))`);
+  // 8. 皮肤：三个选项一次点击直达、选中态同步、样式真的生效、刷新后仍然保留
+  const themeOptions = await cdp.eval(`JSON.stringify([...document.querySelectorAll('.theme-opt')].map((b) => b.dataset.theme))`);
   const themeList = JSON.parse(themeOptions);
-  check('主题下拉有三种皮肤', themeList.length === 3 && themeList.includes('excel'), themeList.join(' / '));
+  check('主题切换器有三个选项', themeList.length === 3 && themeList.includes('excel'), themeList.join(' / '));
+
+  // 这次修的缺陷：原生 <select> 的箭头与文字脱节、控件不像控件。写成断言防止回归。
+  const layout = JSON.parse(await cdp.eval(`JSON.stringify({
+    overflow: document.querySelector('.header-inner').scrollWidth > window.innerWidth,
+    optTops: [...document.querySelectorAll('.theme-opt')].map((b) => Math.round(b.getBoundingClientRect().top)),
+    optHeights: [...document.querySelectorAll('.theme-opt')].map((b) => Math.round(b.getBoundingClientRect().height)),
+    nativeSelects: document.querySelectorAll('.theme-switch select').length
+  })`));
+  check('页头无横向溢出', !layout.overflow);
+  check('三个选项同一行等高对齐', new Set(layout.optTops).size === 1 && new Set(layout.optHeights).size === 1,
+    `top ${layout.optTops.join('/')} · height ${layout.optHeights.join('/')}`);
+  check('主题控件里没有原生下拉', layout.nativeSelects === 0);
 
   const bgOf = 'getComputedStyle(document.body).backgroundColor';
   const bgBefore = await cdp.eval(bgOf);
-  await cdp.eval(`(() => {
-    const s = document.querySelector('#theme-select');
-    s.value = 'excel';
-    s.dispatchEvent(new Event('change', { bubbles: true }));
-  })()`);
+  await cdp.click('.theme-opt[data-theme="excel"]');
   await sleep(200);
-  const themeState = JSON.parse(await cdp.eval(`JSON.stringify({ theme: document.documentElement.dataset.theme, bg: ${bgOf} })`));
-  check('切到 Excel 绿', themeState.theme === 'excel', themeState.theme);
+  const themeState = JSON.parse(await cdp.eval(`JSON.stringify({
+    theme: document.documentElement.dataset.theme,
+    bg: ${bgOf},
+    pressed: [...document.querySelectorAll('.theme-opt')].filter((b) => b.getAttribute('aria-pressed') === 'true').map((b) => b.dataset.theme)
+  })`));
+  check('点一下切到 Excel 绿', themeState.theme === 'excel', themeState.theme);
+  check('选中态唯一且同步', themeState.pressed.length === 1 && themeState.pressed[0] === 'excel', themeState.pressed.join(','));
   check('切换后背景色真的变了', themeState.bg !== bgBefore, `${bgBefore} → ${themeState.bg}`);
 
   await cdp.navigate(`${BASE}/index.html`);
-  const themeKept = await cdp.eval('document.documentElement.dataset.theme');
-  check('刷新后皮肤仍保留', themeKept === 'excel', themeKept);
+  const themeKept = JSON.parse(await cdp.eval(`JSON.stringify({
+    theme: document.documentElement.dataset.theme,
+    pressed: [...document.querySelectorAll('.theme-opt')].filter((b) => b.getAttribute('aria-pressed') === 'true').map((b) => b.dataset.theme)
+  })`));
+  check('刷新后皮肤仍保留', themeKept.theme === 'excel', themeKept.theme);
+  check('刷新后选中态仍同步', themeKept.pressed.join(',') === 'excel', themeKept.pressed.join(','));
 
-  // 9. 控制台干净
+  // 9. 窄屏：页头不溢出，主题控件收成色块
+  await cdp.setViewport(390, 800);
+  await cdp.navigate(`${BASE}/index.html`);
+  const mobile = JSON.parse(await cdp.eval(`JSON.stringify({
+    overflow: document.documentElement.scrollWidth > window.innerWidth,
+    labelsHidden: [...document.querySelectorAll('.theme-label')].every((el) => getComputedStyle(el).display === 'none'),
+    inView: (() => {
+      const r = document.querySelector('.theme-switch').getBoundingClientRect();
+      return r.left >= 0 && r.right <= window.innerWidth;
+    })()
+  })`));
+  check('窄屏页头不溢出', !mobile.overflow);
+  check('窄屏主题文字收起成色块', mobile.labelsHidden);
+  check('窄屏主题控件完整可见', mobile.inView);
+  await cdp.setViewport(1440, 900);
+
+  // 10. 控制台干净
   check('无脚本异常', cdp.exceptions.length === 0, cdp.exceptions.slice(0, 3).join(' | '));
   check('无控制台错误', cdp.consoleErrors.length === 0, cdp.consoleErrors.slice(0, 3).join(' | '));
 } catch (error) {

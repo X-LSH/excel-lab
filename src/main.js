@@ -16,7 +16,7 @@ import { emptyState } from './ui/components/cards.js';
 
 const main = document.getElementById('main');
 const toastEl = document.getElementById('toast');
-const themeSelect = document.getElementById('theme-select');
+const themeButtons = [...document.querySelectorAll('.theme-opt')];
 const headerForm = document.getElementById('header-search');
 const headerInput = document.getElementById('header-search-input');
 
@@ -36,7 +36,7 @@ function applyTheme(theme) {
   const next = THEMES.includes(theme) ? theme : 'dark';
   document.documentElement.dataset.theme = next;
   store.setTheme(next);
-  if (themeSelect && themeSelect.value !== next) themeSelect.value = next;
+  themeButtons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.theme === next)));
 }
 
 function updateNav(route) {
@@ -82,7 +82,7 @@ function render(route) {
 
 applyTheme(store.theme());
 
-themeSelect?.addEventListener('change', () => applyTheme(themeSelect.value));
+themeButtons.forEach((b) => b.addEventListener('click', () => applyTheme(b.dataset.theme)));
 
 headerForm?.addEventListener('submit', (ev) => {
   ev.preventDefault();

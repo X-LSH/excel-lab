@@ -113,35 +113,55 @@
 
 .icon-btn:hover { color: var(--text); background: var(--bg-soft); }
 
-/* 主题选择器：放在页头导航右侧 */
-.theme-select {
+/* 主题切换：三个选项做成分段按钮组。
+   不用原生 <select>：它的宽度按最宽选项算、箭头永远贴在最右，
+   选中短标签时文字和箭头会脱节，看起来像两样不相干的东西。 */
+.theme-switch {
   display: inline-flex;
   align-items: center;
-  gap: 0.3rem;
-  padding: 0.2rem 0.35rem 0.2rem 0.45rem;
-  border: 1px solid transparent;
-  border-radius: var(--radius-sm);
+  gap: 0.15rem;
+  padding: 0.15rem;
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  flex: none;
+}
+
+.theme-opt {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.55rem;
+  background: none;
+  border: 0;
+  border-radius: 999px;
   color: var(--text-dim);
+  font-size: 0.84rem;
+  line-height: 1.4;
+  white-space: nowrap;
   transition: color var(--step) var(--ease), background var(--step) var(--ease);
 }
 
-.theme-select:hover { color: var(--text); background: var(--bg-soft); }
+.theme-opt:hover { color: var(--text); }
 
-.theme-select select {
-  background: none;
-  border: 0;
-  outline: none;
-  font-size: 0.88rem;
-  color: inherit;
-  cursor: pointer;
-  padding-block: 0.15rem;
+.theme-opt[aria-pressed="true"] {
+  background: var(--bg-elev);
+  color: var(--text);
+  box-shadow: var(--shadow-sm);
 }
 
-.theme-select select:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-  border-radius: 4px;
+/* 色块预览三套皮肤各自的主色，因此写死，不跟随当前皮肤的变量 */
+.swatch {
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  border: 1px solid var(--line-strong);
+  flex: none;
 }
+
+.swatch-dark { background: #0d0f12; }
+.swatch-light { background: #f6f4f0; }
+.swatch-excel { background: #217346; }
 
 .page {
   padding-block: 2rem 3.5rem;
@@ -212,4 +232,7 @@
   .header-search { order: 3; max-width: none; flex-basis: 100%; margin: 0; }
   .brand-text { display: none; }
   .kbd-hint { display: none; }
+  /* 窄屏只留色块，文字靠 aria-label / title 传达，避免页头被撑爆 */
+  .theme-label { display: none; }
+  .theme-opt { padding: 0.28rem 0.4rem; }
 }

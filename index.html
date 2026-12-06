@@ -38,15 +38,20 @@
         <a href="#/functions" data-nav="functions">函数库</a>
         <a href="#/scenarios" data-nav="scenarios">按需求查</a>
         <a href="#/playground" data-nav="playground">沙盒</a>
-        <label class="theme-select">
-          <span class="visually-hidden">主题</span>
-          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg>
-          <select id="theme-select">
-            <option value="dark">深色</option>
-            <option value="light">浅色</option>
-            <option value="excel">Excel 绿</option>
-          </select>
-        </label>
+        <div class="theme-switch" role="group" aria-label="主题">
+          <button type="button" class="theme-opt" data-theme="dark" aria-pressed="true" aria-label="深色" title="深色">
+            <span class="swatch swatch-dark" aria-hidden="true"></span>
+            <span class="theme-label">深色</span>
+          </button>
+          <button type="button" class="theme-opt" data-theme="light" aria-pressed="false" aria-label="浅色" title="浅色">
+            <span class="swatch swatch-light" aria-hidden="true"></span>
+            <span class="theme-label">浅色</span>
+          </button>
+          <button type="button" class="theme-opt" data-theme="excel" aria-pressed="false" aria-label="Excel 绿" title="Excel 绿">
+            <span class="swatch swatch-excel" aria-hidden="true"></span>
+            <span class="theme-label">Excel 绿</span>
+          </button>
+        </div>
       </nav>
     </div>
   </header>

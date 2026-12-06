@@ -91,11 +91,12 @@ try {
   // 需要指定皮肤时，先写入偏好再继续（全新浏览器配置默认跟随系统）
   const theme = process.env.THEME;
   if (theme) {
+    // 点真实的按钮而不是直接改 dataset：这样选中态（aria-pressed）也会跟着同步
     await cdp.eval(`(() => {
       localStorage.setItem('excel-lab:theme', JSON.stringify(${JSON.stringify(theme)}));
-      document.documentElement.dataset.theme = ${JSON.stringify(theme)};
-      const sel = document.querySelector('#theme-select');
-      if (sel) sel.value = ${JSON.stringify(theme)};
+      const btn = document.querySelector('.theme-opt[data-theme="${theme}"]');
+      if (btn) btn.click();
+      else document.documentElement.dataset.theme = ${JSON.stringify(theme)};
     })()`);
     await sleep(200);
   }
